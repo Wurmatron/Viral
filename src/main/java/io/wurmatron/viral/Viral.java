@@ -25,11 +25,11 @@ public class Viral {
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, MODID);
     public static final RegistryObject<MobEffect> REPEL_EFFECT = EFFECTS.register("repel", () -> new RepelEffect(MobEffectCategory.BENEFICIAL, 0xc98fff));
 
-    public Viral() {
-        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+    public Viral(FMLJavaModLoadingContext ctx) {
+        IEventBus bus = ctx.getModEventBus();
         bus.addListener(this::setup);
         bus.addListener(this::client);
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ConfigHandler.SPEC, "viral.toml"); //
+        ctx.registerConfig(ModConfig.Type.COMMON, ConfigHandler.SPEC, "viral.toml");
         MinecraftForge.EVENT_BUS.register(Events.class);
         ViralItems.register(bus);
         EFFECTS.register(bus);
