@@ -4,5 +4,6 @@
   "item.viral.syringecure": "Cure Syringe",
   "item.viral.syringeimmunity": "Immunity Syringe",
   "item.viral.glowstick": "Glowstick",
-  "item.viral.mobmash": "Mob-Mash"
+  "item.viral.mobmash": "Mob-Mash",
+  "effect.viral.repel": "Repel"
 }

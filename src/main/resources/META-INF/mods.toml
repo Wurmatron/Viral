@@ -1,10 +1,11 @@
 modLoader="javafml"
-loaderVersion="[36,)"
+loaderVersion="[40,)"
 license="All rights reserved"
 issueTrackerURL="https://github.com/Wurmatron/Viral/issues"
+
 [[mods]]
 modId="viral"
-version="${file.jarVersion}"
+version="${mod_version}"
 displayName="Viral"
 #updateJSONURL="https://change.me.example.invalid/updates.json" #optional
 displayURL="https://www.curseforge.com/minecraft/mc-mods/viral"
@@ -13,9 +14,17 @@ credits=""
 authors="Wurmatron"
 description='''
 '''
+
 [[dependencies.viral]]
-    modId="forge"
-    mandatory=true #mandatory
-    versionRange="[36,)"
-    ordering="NONE"
-    side="BOTH"
+modId="forge"
+mandatory=true
+versionRange="[40,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.viral]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.18.2,1.19)"
+ordering="NONE"
+side="BOTH"

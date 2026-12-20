@@ -1,10 +1,10 @@
 package io.wurmatron.viral.common;
 
-import net.minecraft.potion.Effect;
-import net.minecraft.potion.EffectType;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 
-public class RepelEffect extends Effect {
-    public RepelEffect(EffectType effect, int color) {
-        super(effect, color);
+public class RepelEffect extends MobEffect {
+    public RepelEffect(MobEffectCategory category, int color) {
+        super(category, color);
     }
 }
