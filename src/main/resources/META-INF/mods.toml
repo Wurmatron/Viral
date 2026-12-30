@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[50,)"
+loaderVersion="[61,)"
 license="All rights reserved"
 issueTrackerURL="https://github.com/Wurmatron/Viral/issues"
 
@@ -18,13 +18,13 @@ description='''
 [[dependencies.viral]]
 modId="forge"
 mandatory=true
-versionRange="[50,)"
+versionRange="[61,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.viral]]
 modId="minecraft"
 mandatory=true
-versionRange="[1.20.6,1.21)"
+versionRange="[1.21.11,1.22)"
 ordering="NONE"
 side="BOTH"

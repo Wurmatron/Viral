@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:emerald",
+    "viral:mobmash",
+    "viral:mobmash",
+    "viral:mobmash",
+    "viral:mobmash",
+    "viral:mobmash",
+    "viral:mobmash",
+    "viral:mobmash",
+    "viral:mobmash"
+  ],
+  "result": {
+    "id": "viral:glowstick",
+    "count": 1
+  }
+}

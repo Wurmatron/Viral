@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glowstone_dust",
+    "#minecraft:saplings",
+    "minecraft:gold_ingot",
+    "viral:syringefilled"
+  ],
+  "result": {
+    "id": "viral:syringecure",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:diamond",
+    "minecraft:golden_apple",
+    "viral:syringecure"
+  ],
+  "result": {
+    "id": "viral:syringeimmunity",
+    "count": 1
+  }
+}

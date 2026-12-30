@@ -3,7 +3,7 @@ package io.wurmatron.viral;
 import io.wurmatron.viral.common.ConfigHandler;
 import io.wurmatron.viral.common.ViralItems;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -16,12 +16,16 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.entity.living.*;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
+@Mod.EventBusSubscriber(modid = Viral.MODID)
 public class Events {
 
     public static final String TAG_INFECTED = "infected";
@@ -45,9 +49,8 @@ public class Events {
     }
 
     public static boolean isAllowedToBeInfected(LivingEntity e) {
-        ResourceLocation registryName = ForgeRegistries.ENTITY_TYPES.getKey(e.getType());
-        if (registryName != null) {
-            String id = registryName.toString();
+        if (ForgeRegistries.ENTITY_TYPES.getKey(e.getType()) != null) {
+            String id = ForgeRegistries.ENTITY_TYPES.getKey(e.getType()).toString();
             for (String blacklisted : ConfigHandler.COMMON.blacklistedMobs.get()) {
                 if (id.matches(blacklisted)) {
                     return false;
@@ -65,7 +68,7 @@ public class Events {
                 LivingEntity liv = e.getEntity();
                 if (e.getEntity().level() instanceof ServerLevel)
                     ((ServerLevel) e.getEntity().level())
-                            .sendParticles(ParticleTypes.DRAGON_BREATH,
+                            .sendParticles(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH,1f),
                                     liv.getX(),
                                     liv.getY() + (e.getEntity().getBbHeight() / 2),
                                     liv.getZ(),
@@ -86,9 +89,9 @@ public class Events {
         if (entity instanceof Animal && ConfigHandler.COMMON.damagePassive.get()) {
             entity.hurt(entity.damageSources().starve(), ConfigHandler.COMMON.passiveDamageAmount.get().floatValue());
         } else if (entity instanceof Monster && ConfigHandler.COMMON.boostHostile.get()) {
-            entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 160));
+            entity.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 160));
         } else if (entity instanceof Mob && ConfigHandler.COMMON.neutralResist.get()) {
-            entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 160));
+            entity.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 160));
         }
     }
 
@@ -101,10 +104,10 @@ public class Events {
     }
 
     @SubscribeEvent
-    public static void onEntityUpdate(AttackEntityEvent e) {
+    public static boolean onEntityUpdate(AttackEntityEvent e) {
         Player player = e.getEntity();
         if (player.level().isClientSide()) {
-            return;
+            return false;
         }
         if (player.getMainHandItem().is(ViralItems.SYRINGE_EMPTY.get())) {
             if (e.getTarget().getTags().contains(TAG_INFECTED)) {
@@ -115,52 +118,31 @@ public class Events {
                 if (!player.getInventory().add(filled)) {
                     player.drop(filled, false);
                 }
-                e.setCanceled(true);
+                return true;
             }
         }
+        return false;
     }
 
     @SubscribeEvent
     public static void onEntityUpdate(PlayerInteractEvent.EntityInteract e) {
-        if (e.getEntity().getInventory().getItem(e.getEntity().getInventory().selected).getItem().equals(ViralItems.SYRINGE_CURE.get())) {
-            ItemStack hand = e.getEntity().getInventory().getItem(e.getEntity().getInventory().selected);
-            for (String tag : e.getTarget().getTags()) {
-                if (tag.equals(TAG_INFECTED)) {
-                    hand.setCount(hand.getCount() - 1);
-                    if (hand.getCount() <= 0)
-                        hand = ItemStack.EMPTY;
-                    e.getEntity().getInventory().setItem(e.getEntity().getInventory().selected, hand);
-                    e.getTarget().removeTag(TAG_INFECTED);
-                }
-            }
-        }
-        if (e.getEntity().getInventory().getItem(e.getEntity().getInventory().selected).getItem().equals(ViralItems.SYRINGE_IMMUNITY.get())) {
-            ItemStack hand = e.getEntity().getInventory().getItem(e.getEntity().getInventory().selected);
-            hand.setCount(hand.getCount() - 1);
-            if (hand.getCount() <= 0)
-                hand = ItemStack.EMPTY;
-            e.getEntity().getInventory().setItem(e.getEntity().getInventory().selected, hand);
-            for (String tag : e.getTarget().getTags()) {
-                if (tag.equals(TAG_INFECTED)) {
-                    e.getTarget().removeTag(TAG_INFECTED);
-                }
-            }
+        ItemStack hand = e.getEntity().getMainHandItem();
+        if (hand.is(ViralItems.SYRINGE_CURE.get())) {
+            if (e.getTarget().removeTag(TAG_INFECTED))
+                hand.shrink(1);
+        } else if (hand.is(ViralItems.SYRINGE_IMMUNITY.get())) {
+            hand.shrink(1);
+            e.getTarget().removeTag(TAG_INFECTED);
             e.getTarget().addTag(TAG_IMMUNE);
-        }
-        if (e.getEntity().getInventory().getItem(e.getEntity().getInventory().selected).getItem().equals(ViralItems.SYRINGE_FILLED.get())) {
-            ItemStack hand = e.getEntity().getInventory().getItem(e.getEntity().getInventory().selected);
-            hand.setCount(hand.getCount() - 1);
-            if (hand.getCount() <= 0)
-                hand = ItemStack.EMPTY;
-            e.getEntity().getInventory().setItem(e.getEntity().getInventory().selected, hand);
+        } else if (hand.is(ViralItems.SYRINGE_FILLED.get())) {
+            hand.shrink(1);
             e.getTarget().addTag(TAG_INFECTED);
         }
     }
 
     @SubscribeEvent
     public static void onEntityUpdate(LivingChangeTargetEvent e) {
-        if (e.getEntity() != null && e.getNewTarget() instanceof Player) {
-            Player player = (Player) e.getNewTarget();
+        if (e.getEntity() != null && e.getNewTarget() instanceof Player player) {
             if (player.hasEffect(Viral.REPEL_EFFECT.getHolder().orElseThrow())) {
                 e.setNewTarget(null);
             }

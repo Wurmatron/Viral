@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:spider_eye",
+    "minecraft:bone_meal",
+    "minecraft:gunpowder"
+  ],
+  "result": {
+    "id": "viral:mobmash",
+    "count": 2
+  }
+}

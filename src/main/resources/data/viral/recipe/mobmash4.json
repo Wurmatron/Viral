@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:rotten_flesh",
+    "minecraft:bone_meal",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "viral:mobmash",
+    "count": 6
+  }
+}

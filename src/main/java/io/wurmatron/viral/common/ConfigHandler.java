@@ -1,10 +1,9 @@
 package io.wurmatron.viral.common;
 
-import net.minecraftforge.common.ForgeConfigSpec;
-import org.apache.commons.lang3.tuple.Pair;
-
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraftforge.common.ForgeConfigSpec;
+import org.apache.commons.lang3.tuple.Pair;
 
 public class ConfigHandler {
 
@@ -24,7 +23,7 @@ public class ConfigHandler {
             this.spreadChance = builder.comment("Change of this spreading (1/X)").define("Spread Chance", 10);
             this.baseInfectionChance = builder.comment("Change of a mob spawning infected (1/X)").define("Base Infection Chance", 40);
             this.damagePassive = builder.comment("Damage Passive Mobs").define("Damage Passive", true);
-            this.passiveDamageAmount = builder.comment("Damage to Passive Mobs per spread (~5s)").define("Passive Damage", .5f);
+            this.passiveDamageAmount = builder.comment("Damage to Passive Mobs per spread (~5s)").defineInRange("Passive Damage", 0.5f, 0.0f, 1000.0f);
             this.boostHostile = builder.comment("Boost Hostile Mobs Damage").define("Hostile Boost", true);
             this.neutralResist = builder.comment("Give Neutral Mobs Resistance").define("Neutral Resistance", true);
             builder.pop();

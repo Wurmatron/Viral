@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " # ",
+    "iGi",
+    " / "
+  ],
+  "key": {
+    "#": "minecraft:arrow",
+    "i": "minecraft:iron_ingot",
+    "G": "minecraft:glass",
+    "/": "minecraft:stick"
+  },
+  "result": {
+    "id": "viral:syringeempty",
+    "count": 1
+  }
+}
