@@ -3,10 +3,10 @@ package wurmatron.viral.common.event;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Random;
-
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.IAnimals;
 import net.minecraft.entity.player.EntityPlayer;
@@ -36,10 +36,10 @@ public class ViralEventHandler {
             IViral status = entity.getCapability(ViralProvider.VIRAL, null);
             if (getChancePercentage() >= 100) {
                 status.set(1);
-                upgradeMaxHealth(entity);
+                upgradeMaxHealth(entity, false);
             } else if (rand.nextInt(getChancePercentage()) == 0) {
                 status.set(1);
-                upgradeMaxHealth(entity);
+                upgradeMaxHealth(entity, false);
             }
         }
     }
@@ -103,7 +103,7 @@ public class ViralEventHandler {
         List<Entity> area =
                 entity.world.getEntitiesWithinAABBExcludingEntity(
                         entity, entity.getEntityBoundingBox().expand(radius, radius, radius));
-        if (area.size() > 0) {
+        if (!area.isEmpty()) {
             for (Entity e : area) {
                 if (!(e instanceof EntityPlayer) && e instanceof EntityLivingBase) {
                     if (e instanceof IAnimals && !ConfigHandler.infectPassive) {
@@ -114,7 +114,7 @@ public class ViralEventHandler {
                         IViral status = ent.getCapability(ViralProvider.VIRAL, null);
                         if (status.status() == 0) {
                             status.set(1);
-                            upgradeMaxHealth(entity);
+                            upgradeMaxHealth(entity, false);
                             LogHandler.debug(
                                     "Infected "
                                             + ent.getDisplayName().getUnformattedComponentText()
@@ -136,18 +136,19 @@ public class ViralEventHandler {
     }
 
     public static void upgradeMaxHealth(EntityLivingBase entity, boolean undo) {
-        double maxHP = entity.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).getBaseValue();
-        if (undo)
-            maxHP = maxHP / ConfigHandler.maxHPGrowth;
-        else
-            maxHP = maxHP * ConfigHandler.maxHPGrowth;
-        // Make sure it does not overflow
-        if (maxHP > Integer.MAX_VALUE - 1)
-            maxHP = Integer.MAX_VALUE - 1;
-        entity.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(maxHP);
-    }
-
-    public static void upgradeMaxHealth(EntityLivingBase entity) {
-        upgradeMaxHealth(entity, true);
+        float oldMaxHP = entity.getMaxHealth();
+        double base = entity.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).getBaseValue();
+        double nextBase = undo ? (base / ConfigHandler.maxHPGrowth) : (base * ConfigHandler.maxHPGrowth);
+        if (nextBase < .5) { // Cannot go lower than 1/2 of the base health
+            nextBase = .5;
+        }
+        entity.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(nextBase);
+        // Calc Health to add (when scaling)
+        if (entity.getMaxHealth() - oldMaxHP > 0.0F) { // Damaged stay damaged
+            float targetHP = Math.min(entity.getHealth() +  entity.getMaxHealth() - oldMaxHP, entity.getMaxHealth());
+            entity.setHealth(targetHP);
+        } else if (entity.getHealth() > entity.getMaxHealth()) {
+            entity.setHealth(entity.getMaxHealth());
+        }
     }
 }

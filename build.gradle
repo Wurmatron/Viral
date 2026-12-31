@@ -4,16 +4,16 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
+        classpath 'net.minecraftforge.gradle:ForgeGradle:5.1.+'
     }
 }
         
 apply plugin: 'net.minecraftforge.gradle'
 
-apply plugin: 'eclipse'
+apply plugin: 'idea'
 apply plugin: 'maven-publish'
 
-version = '0.2.5'
+version = '0.2.6'
 group = 'io.wurmatron.viral' // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 archivesBaseName = 'Viral'
 
@@ -57,17 +57,17 @@ repositories {
 }
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2859'
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2864'
 
     compileOnly fg.deobf("mezz.jei:jei_1.12.2:${jei_version}:api")
-    runtimeOnly fg.deobf("mezz.jei:jei_1.12.2:${jei_version}")
+//    runtimeOnly fg.deobf("mezz.jei:jei_1.12.2:${jei_version}")
 }
 
 jar {
     manifest {
         attributes([
             "Specification-Title": "Viral",
-            "Specification-Vendor": "Wurmatrob",
+            "Specification-Vendor": "Wurmatron",
             "Specification-Version": "1",
             "Implementation-Title": project.name,
             "Implementation-Version": "${version}",
